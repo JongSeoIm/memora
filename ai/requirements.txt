@@ -1,0 +1,12 @@
+joblib
+matplotlib
+nibabel
+nilearn
+numpy
+pandas
+scikit-image
+scikit-learn
+scipy
+seaborn
+tensorflow
+xgboost
