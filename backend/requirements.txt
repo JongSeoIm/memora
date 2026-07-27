@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pydantic
+numpy
+pandas
+nibabel
+nilearn
+scipy
+scikit-image
+xgboost
+pymysql
+python-multipart
+plotly
+python-dotenv
