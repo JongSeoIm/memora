@@ -32,18 +32,11 @@ ADNI baseline 데이터를 활용한 프로젝트 평가 기준으로 다음 성
 
 OASIS-3 데이터는 외부 데이터 기반 end-to-end 평가를 위한 검증 데이터로 활용했습니다.
 
-## 시스템 흐름
+## 시스템 아키텍처
 
-```mermaid
-flowchart LR
-    A["MRI 업로드"] --> B["데이터 전처리"]
-    B --> C["HippMapp3r 해마 분할"]
-    C --> D["ICV·해마 특징 추출"]
-    D --> E["XGBoost CN/AD 분류"]
-    E --> F["FastAPI 분석 API"]
-    F --> G["MySQL 결과 저장"]
-    F --> H["2D·3D MRI Viewer"]
-```
+<p align="center">
+  <img src="docs/architecture.svg" alt="HIPPIE Memora 시스템 아키텍처 및 AI 추론 파이프라인" width="100%">
+</p>
 
 ## 담당 역할 및 기여
 

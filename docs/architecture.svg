@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 650" role="img" aria-labelledby="title desc">
+  <title id="title">HIPPIE Memora 시스템 아키텍처</title>
+  <desc id="desc">Web Client가 FastAPI를 통해 AI 추론 파이프라인과 MySQL 저장소를 사용하는 구조 및 AI 처리 단계를 보여준다.</desc>
+  <style>
+    :root {
+      --fg: #1f2328;
+      --muted: #59636e;
+      --border: #d0d7de;
+      --client-fill: #ddf4ff;
+      --client-stroke: #0969da;
+      --api-fill: #fff8c5;
+      --api-stroke: #9a6700;
+      --ai-fill: #dafbe1;
+      --ai-stroke: #1a7f37;
+      --storage-fill: #fbefff;
+      --storage-stroke: #8250df;
+      --pipeline-fill: #f6f8fa;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fg: #f0f6fc;
+        --muted: #9198a1;
+        --border: #3d444d;
+        --client-fill: #0c2d4f;
+        --client-stroke: #58a6ff;
+        --api-fill: #352b08;
+        --api-stroke: #d29922;
+        --ai-fill: #12261e;
+        --ai-stroke: #3fb950;
+        --storage-fill: #271052;
+        --storage-stroke: #a371f7;
+        --pipeline-fill: #151b23;
+      }
+    }
+
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .node {
+      stroke-width: 1.25;
+    }
+
+    .client-node {
+      fill: var(--client-fill);
+      stroke: var(--client-stroke);
+    }
+
+    .api-node {
+      fill: var(--api-fill);
+      stroke: var(--api-stroke);
+    }
+
+    .ai-node {
+      fill: var(--ai-fill);
+      stroke: var(--ai-stroke);
+    }
+
+    .storage-node {
+      fill: var(--storage-fill);
+      stroke: var(--storage-stroke);
+    }
+
+    .pipeline-node {
+      fill: var(--pipeline-fill);
+      stroke: var(--border);
+    }
+
+    .group-boundary {
+      fill: var(--ai-fill);
+      fill-opacity: 0.28;
+      stroke: var(--ai-stroke);
+      stroke-opacity: 0.65;
+      stroke-width: 1.25;
+      stroke-dasharray: 5 6;
+    }
+
+    .connector {
+      fill: none;
+      stroke: var(--muted);
+      stroke-width: 1.6;
+      marker-end: url(#arrow);
+    }
+
+    .connector-accent {
+      fill: none;
+      stroke: var(--ai-stroke);
+      stroke-width: 1.9;
+      marker-end: url(#arrow-accent);
+    }
+
+    .node-title {
+      fill: var(--fg);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .node-detail {
+      fill: var(--muted);
+      font-size: 13px;
+      font-weight: 400;
+    }
+
+    .eyebrow {
+      fill: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+
+    .edge-label {
+      fill: var(--muted);
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .step-number {
+      fill: var(--pipeline-fill);
+      stroke: var(--ai-stroke);
+      stroke-width: 1.4;
+    }
+
+    .step-number-text {
+      fill: var(--fg);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .icon-stroke {
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-client { stroke: var(--client-stroke); }
+    .icon-api { stroke: var(--api-stroke); }
+    .icon-ai { stroke: var(--ai-stroke); }
+    .icon-storage { stroke: var(--storage-stroke); }
+  </style>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="var(--ai-stroke)"/>
+    </marker>
+  </defs>
+
+  <text class="eyebrow" x="42" y="34">SYSTEM ARCHITECTURE</text>
+
+  <rect class="node client-node" x="40" y="94" width="225" height="170" rx="18"/>
+  <g class="icon-client" transform="translate(64 120)">
+    <rect class="icon-stroke" x="0" y="0" width="31" height="23" rx="3"/>
+    <path class="icon-stroke" d="M10 30h11M15.5 23v7"/>
+  </g>
+  <text class="eyebrow" x="112" y="124">CLIENT</text>
+  <text class="node-title" x="64" y="170">Web Client</text>
+  <text class="node-detail" x="64" y="199">MRI 업로드</text>
+  <text class="node-detail" x="64" y="224">2D MPR · 3D Viewer</text>
+  <text class="node-detail" x="64" y="249">검사 결과 조회</text>
+
+  <rect class="node api-node" x="345" y="94" width="225" height="170" rx="18"/>
+  <g class="icon-api" transform="translate(369 118)">
+    <rect class="icon-stroke" x="0" y="0" width="31" height="27" rx="4"/>
+    <path class="icon-stroke" d="M7 8h17M7 14h17M7 20h10"/>
+  </g>
+  <text class="eyebrow" x="417" y="124">SERVICE</text>
+  <text class="node-title" x="369" y="170">FastAPI Service</text>
+  <text class="node-detail" x="369" y="199">업로드 · 검사 API</text>
+  <text class="node-detail" x="369" y="224">AI 파이프라인 오케스트레이션</text>
+  <text class="node-detail" x="369" y="249">응답 조합 · 파일 제공</text>
+
+  <rect class="group-boundary" x="650" y="54" width="388" height="250" rx="22"/>
+  <g class="icon-ai" transform="translate(677 78)">
+    <circle class="icon-stroke" cx="7" cy="13" r="4"/>
+    <circle class="icon-stroke" cx="24" cy="5" r="4"/>
+    <circle class="icon-stroke" cx="29" cy="23" r="4"/>
+    <path class="icon-stroke" d="M10.5 11 20.5 6.5M10.5 15l15 6M25 9l2.5 10"/>
+  </g>
+  <text class="eyebrow" x="722" y="87">AI ENGINE</text>
+  <rect class="node ai-node" x="675" y="112" width="338" height="54" rx="13"/>
+  <text class="node-title" x="695" y="143">HippMapp3r 해마 세그멘테이션</text>
+  <rect class="node ai-node" x="675" y="178" width="338" height="54" rx="13"/>
+  <text class="node-title" x="695" y="209">ICV · 해마 정량 특징 추출</text>
+  <rect class="node ai-node" x="675" y="244" width="338" height="38" rx="13"/>
+  <text class="node-title" x="695" y="269">XGBoost CN/AD 분류</text>
+
+  <rect class="node storage-node" x="365" y="343" width="185" height="105" rx="18"/>
+  <g class="icon-storage" transform="translate(389 367)">
+    <ellipse class="icon-stroke" cx="16" cy="5" rx="16" ry="5"/>
+    <path class="icon-stroke" d="M0 5v20c0 2.8 7.2 5 16 5s16-2.2 16-5V5M0 15c0 2.8 7.2 5 16 5s16-2.2 16-5"/>
+  </g>
+  <text class="eyebrow" x="435" y="373">STORAGE</text>
+  <text class="node-title" x="389" y="414">MySQL</text>
+  <text class="node-detail" x="389" y="437">환자 · 검사 · 분석 결과</text>
+
+  <path class="connector" d="M265 140h80"/>
+  <text class="edge-label" x="283" y="128">MRI · REST</text>
+  <path class="connector" d="M345 222h-80"/>
+  <text class="edge-label" x="282" y="244">JSON · Viewer</text>
+  <path class="connector-accent" d="M570 140h80"/>
+  <text class="edge-label" x="586" y="128">추론 요청</text>
+  <path class="connector-accent" d="M650 244h-80"/>
+  <text class="edge-label" x="587" y="267">분석 결과</text>
+  <path class="connector" d="M458 264v79"/>
+  <text class="edge-label" x="470" y="310">Read · Write</text>
+
+  <text class="eyebrow" x="42" y="503">AI INFERENCE PIPELINE</text>
+
+  <rect class="node pipeline-node" x="40" y="528" width="220" height="84" rx="16"/>
+  <circle class="step-number" cx="68" cy="552" r="13"/>
+  <text class="step-number-text" x="68" y="556" text-anchor="middle">01</text>
+  <text class="node-title" x="91" y="557">MRI 입력</text>
+  <text class="node-detail" x="64" y="586">DICOM · NIfTI</text>
+
+  <rect class="node pipeline-node" x="300" y="528" width="220" height="84" rx="16"/>
+  <circle class="step-number" cx="328" cy="552" r="13"/>
+  <text class="step-number-text" x="328" y="556" text-anchor="middle">02</text>
+  <text class="node-title" x="351" y="557">해마 분할</text>
+  <text class="node-detail" x="324" y="586">HippMapp3r mask</text>
+
+  <rect class="node pipeline-node" x="560" y="528" width="220" height="84" rx="16"/>
+  <circle class="step-number" cx="588" cy="552" r="13"/>
+  <text class="step-number-text" x="588" y="556" text-anchor="middle">03</text>
+  <text class="node-title" x="611" y="557">정량 특징</text>
+  <text class="node-detail" x="584" y="586">ICV · Volume · Asymmetry</text>
+
+  <rect class="node pipeline-node" x="820" y="528" width="220" height="84" rx="16"/>
+  <circle class="step-number" cx="848" cy="552" r="13"/>
+  <text class="step-number-text" x="848" y="556" text-anchor="middle">04</text>
+  <text class="node-title" x="871" y="557">CN/AD 분류</text>
+  <text class="node-detail" x="844" y="586">XGBoost · Probability</text>
+
+  <path class="connector-accent" d="M260 570h40"/>
+  <path class="connector-accent" d="M520 570h40"/>
+  <path class="connector-accent" d="M780 570h40"/>
+</svg>
