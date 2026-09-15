@@ -1,6 +1,18 @@
 # HIPPIE Memora
 
-MRI 영상에서 해마 영역을 분할하고 정량 특징과 CN/AD 모델 출력을 Web 화면에서 확인할 수 있도록 구성한 Web·AI 통합 프로토타입입니다.
+> MRI 영상에서 해마 영역을 분할하고 정량 특징과 CN/AD 모델 출력을 Web 화면에서 확인하는 Web·AI 통합 프로토타입
+
+<p align="center">
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css&logoColor=white" alt="CSS3">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=111" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/XGBoost-FF6600?style=flat-square" alt="XGBoost">
+  <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white" alt="Plotly">
+</p>
 
 > 이 저장소는 6인 팀 설계 프로젝트를 포트폴리오 목적으로 재구성한 버전입니다.  
 > 연구·교육용 프로토타입이며 실제 의료 진단, 예후 판정 또는 치료 결정을 목적으로 하지 않습니다.
@@ -22,25 +34,7 @@ MRI 영상의 해마 영역을 눈으로만 비교하면 좌·우 해마의 부�
 
 ## 시스템 구조
 
-현재 공개 코드의 호출 관계는 다음과 같습니다.
-
-```mermaid
-flowchart LR
-    A[Web Client] -->|MRI와 환자 정보| B[FastAPI]
-    B --> C{입력 형식}
-    C -->|DICOM ZIP| D[dcm2niix]
-    C -->|NIfTI| E[NIfTI 영상]
-    D --> E
-    E --> F[ICV 결정]
-    E --> G[HippMapp3r Docker]
-    G --> H[좌·우 해마 마스크]
-    F --> I[정량 특징 구성]
-    H --> I
-    I --> J[XGBoost CN/AD 모델 출력]
-    J --> K[(MySQL)]
-    H --> L[2D MPR·3D 표시]
-    J --> L
-```
+Web Client가 MRI와 환자 정보를 FastAPI로 전달하면, Backend가 입력 변환, 해마 분할, 정량 특징 계산과 XGBoost 추론을 순서대로 수행합니다. 모델 출력과 검사 정보는 MySQL에 저장하고, 원본 MRI와 해마 마스크는 Web Viewer에서 확인합니다.
 
 | 구성 요소 | 실제 역할 | 코드 근거 |
 | --- | --- | --- |
@@ -97,14 +91,9 @@ API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저
 
 ### 팀 구성
 
-| 역할 | 이름 |
-| --- | --- |
-| PM | 이시연 |
-| PL | 이효빈 |
-| CM | 정가영 |
-| QA | 임호현 |
-| ENG1 | 임종서 |
-| ENG2 | 은승연 |
+| PM | PL | CM | QA | ENG1 | ENG2 |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 이시연 | 이효빈 | 정가영 | 임호현 | 임종서 | 은승연 |
 
 ## 실행·재현 방법
 
