@@ -1,111 +1,175 @@
 # HIPPIE Memora
 
-MRI 영상에서 해마(hippocampus)를 분할하고 정량적 특징을 분석해 알츠하이머병(AD) 분류를 보조하는 Web·AI 통합 프로토타입입니다.
+MRI 영상에서 해마 영역을 분할하고 정량 특징과 CN/AD 모델 출력을 Web 화면에서 확인할 수 있도록 구성한 Web·AI 통합 프로토타입입니다.
 
 > 이 저장소는 6인 팀 설계 프로젝트를 포트폴리오 목적으로 재구성한 버전입니다.  
-> 연구·교육용 프로토타입이며 실제 의료 진단을 목적으로 하지 않습니다.
+> 연구·교육용 프로토타입이며 실제 의료 진단, 예후 판정 또는 치료 결정을 목적으로 하지 않습니다.
 
-## 프로젝트 개요
+- 진행 기간: 2025.09–2025.12
+- 참여 인원: 6명
 
-MRI 영상을 입력받아 해마 영역을 분할하고, 해마 부피·비대칭 지수·ICV 정규화 특징을 계산한 뒤 XGBoost 모델로 CN/AD 분류 결과를 제공하는 파이프라인을 구현했습니다. 분석 결과는 Web 화면에서 MRI 영상과 함께 확인할 수 있습니다.
+## 문제와 목적
 
-- **진행 기간:** 2025.09–2025.12
-- **참여 인원:** 6명
+MRI 영상의 해마 영역을 눈으로만 비교하면 좌·우 해마의 부피 차이나 검사 시점별 변화를 일관된 수치로 확인하기 어렵습니다. HIPPIE Memora는 다음 과정을 하나의 Web 흐름으로 연결하는 것을 목표로 했습니다.
 
-### 주요 기능
+1. T1 MRI를 NIfTI로 준비합니다.
+2. HippMapp3r로 좌·우 해마 마스크를 생성합니다.
+3. 해마 부피와 비대칭 지수, ICV 정규화 값을 계산합니다.
+4. 정량 특징과 임상·인구학적 변수를 XGBoost 모델에 입력해 CN/AD 모델 출력을 생성합니다.
+5. 원본 MRI, 해마 마스크, 정량 지표와 검사 이력을 Web 화면에 표시합니다.
 
-- DICOM 및 NIfTI 형식의 MRI 입력 처리
-- HippMapp3r 기반 좌·우 해마 마스크 생성
-- 해마 부피, 비대칭 지수 및 ICV 정규화 특징 계산
-- XGBoost 기반 CN/AD 분류
-- MRI 2D MPR 및 3D 시각화
-- 환자별 검사 기록과 분석 결과 저장
+모델 출력은 분석 파이프라인을 확인하기 위한 연구용 결과이며 의료진의 판단이나 임상 검사를 대체하지 않습니다.
 
-## 시스템 아키텍처
+## 시스템 구조
 
-<p align="center">
-  <img src="docs/architecture.svg" alt="HIPPIE Memora 시스템 아키텍처 및 AI 추론 파이프라인" width="100%">
-</p>
+현재 공개 코드의 호출 관계는 다음과 같습니다.
 
-## 담당 역할 및 기여
+```mermaid
+flowchart LR
+    A[Web Client] -->|MRI와 환자 정보| B[FastAPI]
+    B --> C{입력 형식}
+    C -->|DICOM ZIP| D[dcm2niix]
+    C -->|NIfTI| E[NIfTI 영상]
+    D --> E
+    E --> F[ICV 결정]
+    E --> G[HippMapp3r Docker]
+    G --> H[좌·우 해마 마스크]
+    F --> I[정량 특징 구성]
+    H --> I
+    I --> J[XGBoost CN/AD 모델 출력]
+    J --> K[(MySQL)]
+    H --> L[2D MPR·3D 표시]
+    J --> L
+```
+
+| 구성 요소 | 실제 역할 | 코드 근거 |
+| --- | --- | --- |
+| Web Client | 환자 조회, MRI 업로드, 검사 이력과 2D·3D 결과 표시 | [`frontend/`](frontend/) |
+| FastAPI | 파일 업로드, 파이프라인 호출, 검사·시각화 API 제공 | [`backend/main.py`](backend/main.py) |
+| MRI 파이프라인 | DICOM ZIP 변환, HippMapp3r 실행, 특징 계산과 모델 추론 | [`backend/mri_pipeline.py`](backend/mri_pipeline.py) |
+| MySQL | 환자, 검사 시점, 모델 출력과 정량 지표 저장 | [`database/schema.sql`](database/schema.sql) |
+| XGBoost | 10개 입력 특징으로 CN/AD 클래스 확률 생성 | [`ai/model/xgb_hippo_features.json`](ai/model/xgb_hippo_features.json) |
+
+## 핵심 기능과 확인 가능한 결과
+
+### MRI 입력과 해마 분할
+
+- `.nii`, `.nii.gz` NIfTI 영상과 DICOM 파일을 묶은 `.zip` 업로드를 받습니다.
+- ZIP 입력은 `dcm2niix`로 NIfTI로 변환합니다.
+- 실행 중인 `hippmapp3r` Docker 컨테이너를 호출해 좌·우 해마 마스크를 생성합니다.
+- 각 마스크에서 가장 큰 연결 성분만 남기고 좌·우 마스크를 분리합니다.
+
+### 정량 특징과 모델 출력
+
+공개된 XGBoost 모델은 다음 10개 특징을 입력으로 사용합니다.
+
+| 구분 | 특징 |
+| --- | --- |
+| 해마 부피 | 좌측, 우측, 전체 해마 부피 (`mm³`) |
+| 형태 차이 | 좌·우 해마 비대칭 지수 |
+| ICV 보정 | 좌측, 우측, 전체 해마 부피의 ICV 정규화 값 |
+| 임상·인구학 정보 | 나이, APOE4, 성별 |
+
+API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저장소에는 공개 데이터로 재실행한 성능 지표나 임상적 유효성을 입증하는 결과가 포함되어 있지 않습니다.
+
+### Web 표시와 기록
+
+- Axial, Sagittal, Coronal 방향의 NIfTI 2D MPR
+- 해마 마스크 기반 Plotly 3D mesh
+- 좌·우 및 전체 해마 부피, ICV 정규화 값과 Z-score 표시
+- 환자별 검사 이력 조회와 상세 소견 저장
+
+공개 화면 예시는 개인정보와 의료영상 재배포 문제를 피하기 위해 포함하지 않았습니다. 향후 비식별 합성 데이터로 재현한 화면만 사용할 수 있습니다.
+
+## 내가 담당한 역할
 
 ### 임종서 · ENG1
 
-- HippMapp3r 기반 해마 세그멘테이션 파이프라인 구현
-- ICV 계산과 좌·우 해마 부피 산출
-- 해마 비대칭 지수 및 ICV 정규화 특징 추출
-- XGBoost 모델 학습·평가 및 CN/AD 추론 구성
-- AI 처리 결과와 Web 서버 간 연동
-- AI 파이프라인 통합 및 결과 검증
+최종 발표 자료와 상세설계서의 역할 기록, 공개 코드에 남은 구현 범위를 기준으로 다음 영역을 담당 범위로 정리했습니다.
+
+- HippMapp3r 기반 좌·우 해마 분할 흐름 구성
+- ICV와 좌·우·전체 해마 부피 계산
+- 비대칭 지수와 ICV 정규화 특징 구성
+- XGBoost 학습·추론 코드와 입력 특징 정의
+- AI 처리 결과를 FastAPI와 Web 화면에 연결하는 통합 작업
+
+공개 저장소의 Web, Backend, Database, Viewer와 테스트 자료는 팀 공동 산출물입니다. 위 목록은 팀 전체 결과를 개인 성과로 간주하지 않고 ENG1 담당 범위만 구분한 것입니다.
 
 ### 팀 구성
 
-| 구분 | 이름 | 주요 담당 |
-| --- | --- | --- |
-| PM | 이시연 | 프로젝트 총괄, 일정 및 리스크 관리 |
-| PL | 이효빈 | 팀 리딩, MySQL/DB, MRI 2D·3D Viewer |
-| CM | 정가영 | 문서·코드·산출물 버전 관리, 데이터 전처리 |
-| QA | 임호현 | E2E 파이프라인 테스트, 모델 검증 |
-| ENG1 | 임종서 | 해마 세그멘테이션, ICV·특징 추출, ML 모델, Web 연동 |
-| ENG2 | 은승연 | FastAPI 백엔드 |
-
-## 기술 스택
-
-| 영역 | 기술 |
+| 역할 | 이름 |
 | --- | --- |
-| AI/ML | Python, XGBoost, PyTorch, TensorFlow, HippMapp3r |
-| Medical Imaging | NiBabel, Nilearn, DICOM, NIfTI |
-| Backend | FastAPI, PyMySQL |
-| Database | MySQL |
-| Frontend | HTML, CSS, JavaScript, Plotly.js, pako |
-| Environment | WSL2, Git, GitHub |
+| PM | 이시연 |
+| PL | 이효빈 |
+| CM | 정가영 |
+| QA | 임호현 |
+| ENG1 | 임종서 |
+| ENG2 | 은승연 |
 
-## 저장소 구조
+## 실행·재현 방법
 
-```text
-HIPPIE_Memora/
-├── ai/
-│   ├── model/          # 모델 학습·추론 및 XGBoost 모델
-│   └── preprocessing/  # 데이터 전처리 코드
-├── backend/            # FastAPI 및 AI 파이프라인 연동
-├── database/           # 개인정보가 제거된 DB 스키마
-├── frontend/           # MRI Viewer와 분석 결과 UI
-├── notebooks/          # 특징 추출·시각화·모델 실험
-└── tests/              # 단위·통합 테스트 노트북
-```
+### 사전 조건
 
-## 실행 환경
+- Python 환경
+- MySQL
+- Docker와 실행 중인 `hippmapp3r` 컨테이너
+- DICOM ZIP을 사용할 경우 `dcm2niix`
+
+저장소에는 Python 버전 고정 정보, HippMapp3r 컨테이너 생성 명령과 Docker Compose 설정이 없습니다. 환경 구성 시 [HippMapp3r 공식 설치 문서](https://hippmapp3r.readthedocs.io/en/latest/installation.html)를 함께 확인해야 합니다.
 
 ### 1. 환경변수 설정
 
-`.env.example`을 복사해 `.env`를 만들고 로컬 DB 접속정보와 실행 경로를 입력합니다.
+`.env.example`을 복사해 `.env`를 만들고 DB 접속 정보와 로컬 실행 환경을 입력합니다.
 
 ```bash
 cp .env.example .env
 ```
 
+`.env`에는 실제 계정 정보나 비밀값을 커밋하지 않습니다.
+
 ### 2. Python 패키지 설치
 
-Python 3.10 이상의 가상환경을 권장합니다.
+Web API 실행에 필요한 패키지는 다음과 같이 설치합니다.
 
 ```bash
 pip install -r backend/requirements.txt
+```
+
+전처리·학습 Notebook까지 실행하려면 AI 패키지를 추가로 설치합니다.
+
+```bash
 pip install -r ai/requirements.txt
 ```
 
-HippMapp3r와 `dcm2niix`는 각 프로젝트의 공식 설치 안내에 따라 별도로 구성해야 합니다.
-
 ### 3. 데이터베이스 준비
 
-MySQL에서 `database/schema.sql`을 실행합니다. 공개 저장소에는 실제 또는 시연용 환자 레코드를 포함하지 않습니다.
+MySQL에서 `database/schema.sql`을 실행합니다.
 
-### 4. FastAPI 실행
+```bash
+mysql -u <user> -p < database/schema.sql
+```
+
+스키마에는 환자 레코드나 시연 데이터가 포함되어 있지 않습니다. 현재 UI에서 분석하려면 재배포 권한이 있는 비식별 합성 환자 레코드를 별도로 준비해야 합니다.
+
+### 4. HippMapp3r 준비
+
+백엔드는 이름이 `hippmapp3r`인 실행 중인 Docker 컨테이너에 다음 형태로 요청합니다.
+
+```text
+docker exec hippmapp3r ./entrypoint.sh /data/<input> /data/pred.nii.gz
+```
+
+입력 영상이 컨테이너의 `/data`에서 보이도록 볼륨을 연결해야 합니다. 이 저장소는 컨테이너 이미지, 시작 명령과 볼륨 구성을 제공하지 않으므로 현재 상태만으로는 이 단계를 그대로 재현할 수 없습니다.
+
+### 5. Web 실행
+
+FastAPI 서버를 실행합니다.
 
 ```bash
 uvicorn backend.main:app --reload
 ```
 
-### 5. Frontend 실행
+별도 터미널에서 정적 Web 서버를 실행합니다.
 
 ```bash
 python -m http.server 5500 --directory frontend
@@ -113,20 +177,25 @@ python -m http.server 5500 --directory frontend
 
 브라우저에서 `http://127.0.0.1:5500`으로 접속합니다.
 
-## 데이터 및 보안
+## 제한 사항과 출처
 
-- ADNI와 OASIS-3 원본 데이터는 각 데이터 제공기관의 이용 조건을 따르며 이 저장소에 포함하지 않습니다.
-- DICOM, NIfTI, 환자 정보, 분석 결과, `.env` 및 로컬 DB 파일은 `.gitignore`로 제외합니다.
-- Jupyter Notebook의 실행 결과와 로컬 데이터 흔적은 공개 전 제거했습니다.
-- 공개된 DB 파일은 테이블 구조만 포함하며 환자 레코드는 포함하지 않습니다.
+### 재현 및 해석의 제한
 
-## 제한 사항
+- 학습 데이터, 환자 단위 분할 결과, 실행 로그와 평가 출력이 공개되어 있지 않아 모델 성능을 독립적으로 재현할 수 없습니다.
+- `tests/`는 실행 출력이 제거된 검증용 Jupyter Notebook이며 자동화된 테스트 결과를 제공하지 않습니다.
+- ICV 자동 계산에 실패하면 코드가 `1,500,000 mm³` 고정값을 사용합니다.
+- Z-score 계산에 사용되는 정상군 평균과 표준편차는 코드에 상수로 정의되어 있으며 공개 데이터와 산출 과정이 함께 제공되지 않습니다.
+- `.env.example`에는 WSL2·Conda 설정값이 남아 있지만 현재 통합 파이프라인은 Docker를 호출합니다.
+- 이 저장소에는 자체 `LICENSE` 파일이 없어 프로젝트 코드의 재사용·배포 조건이 별도로 선언되어 있지 않습니다.
 
-- HippMapp3r 실행을 위한 별도 WSL2/Conda 환경이 필요합니다.
-- 학습 데이터와 의료영상은 라이선스 및 개인정보 보호 문제로 제공하지 않습니다.
-- 본 결과는 보조 분석용 연구 프로토타입이며 임상적 판단을 대체하지 않습니다.
+### 의료정보와 데이터 이용 조건
 
-## 원본 프로젝트 및 참고자료
+- 실제 DICOM·NIfTI, 환자 정보, 분석 결과와 로컬 DB는 저장소에 포함하지 않습니다.
+- [ADNI](https://adni.loni.usc.edu/) 데이터는 접근 승인과 [Data Use Agreement](https://adni.loni.usc.edu/wp-content/themes/adni_2023/documents/ADNI_Data_Use_Agreement.pdf)를 따라야 하며 원본 데이터의 재배포가 금지됩니다.
+- [OASIS](https://www.oasis-brains.org/) 데이터도 해당 [Data Use Agreement](https://www.oasis-brains.org/#access)에 따라 접근·사용하고 결과 공개 시 요구되는 출처를 표시해야 합니다.
+- HippMapp3r는 [GPL-3.0 및 학술 연구용 조건](https://hippmapp3r.readthedocs.io/en/latest/before_install.html)을 별도로 안내합니다. 이 저장소에는 HippMapp3r 원본 코드나 모델 가중치를 포함하지 않습니다.
+
+### 프로젝트 및 외부 자료
 
 - 원본 팀 저장소: [euntmddus/2025_HIPPIE_Memora](https://github.com/euntmddus/2025_HIPPIE_Memora)
 - HippMapp3r: [mattcieslak/HippMapp3r](https://github.com/mattcieslak/HippMapp3r)
