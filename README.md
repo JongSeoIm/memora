@@ -36,13 +36,42 @@ MRI 영상의 해마 영역을 눈으로만 비교하면 좌·우 해마의 부�
 
 Web Client가 MRI와 환자 정보를 FastAPI로 전달하면, Backend가 입력 변환, 해마 분할, 정량 특징 계산과 XGBoost 추론을 순서대로 수행합니다. 모델 출력과 검사 정보는 MySQL에 저장하고, 원본 MRI와 해마 마스크는 Web Viewer에서 확인합니다.
 
-| 구성 요소 | 실제 역할 | 코드 근거 |
-| --- | --- | --- |
-| Web Client | 환자 조회, MRI 업로드, 검사 이력과 2D·3D 결과 표시 | [`frontend/`](frontend/) |
-| FastAPI | 파일 업로드, 파이프라인 호출, 검사·시각화 API 제공 | [`backend/main.py`](backend/main.py) |
-| MRI 파이프라인 | DICOM ZIP 변환, HippMapp3r 실행, 특징 계산과 모델 추론 | [`backend/mri_pipeline.py`](backend/mri_pipeline.py) |
-| MySQL | 환자, 검사 시점, 모델 출력과 정량 지표 저장 | [`database/schema.sql`](database/schema.sql) |
-| XGBoost | 10개 입력 특징으로 CN/AD 클래스 확률 생성 | [`ai/model/xgb_hippo_features.json`](ai/model/xgb_hippo_features.json) |
+<table align="center">
+  <thead>
+    <tr>
+      <th>구성 요소</th>
+      <th>실제 역할</th>
+      <th>코드 근거</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Web Client</td>
+      <td>환자 조회, MRI 업로드, 검사 이력과 2D·3D 결과 표시</td>
+      <td><a href="frontend/"><code>frontend/</code></a></td>
+    </tr>
+    <tr>
+      <td>FastAPI</td>
+      <td>파일 업로드, 파이프라인 호출, 검사·시각화 API 제공</td>
+      <td><a href="backend/main.py"><code>backend/main.py</code></a></td>
+    </tr>
+    <tr>
+      <td>MRI 파이프라인</td>
+      <td>DICOM ZIP 변환, HippMapp3r 실행, 특징 계산과 모델 추론</td>
+      <td><a href="backend/mri_pipeline.py"><code>backend/mri_pipeline.py</code></a></td>
+    </tr>
+    <tr>
+      <td>MySQL</td>
+      <td>환자, 검사 시점, 모델 출력과 정량 지표 저장</td>
+      <td><a href="database/schema.sql"><code>database/schema.sql</code></a></td>
+    </tr>
+    <tr>
+      <td>XGBoost</td>
+      <td>10개 입력 특징으로 CN/AD 클래스 확률 생성</td>
+      <td><a href="ai/model/xgb_hippo_features.json"><code>ai/model/xgb_hippo_features.json</code></a></td>
+    </tr>
+  </tbody>
+</table>
 
 ## 핵심 기능과 확인 가능한 결과
 
@@ -57,12 +86,32 @@ Web Client가 MRI와 환자 정보를 FastAPI로 전달하면, Backend가 입력
 
 공개된 XGBoost 모델은 다음 10개 특징을 입력으로 사용합니다.
 
-| 구분 | 특징 |
-| --- | --- |
-| 해마 부피 | 좌측, 우측, 전체 해마 부피 (`mm³`) |
-| 형태 차이 | 좌·우 해마 비대칭 지수 |
-| ICV 보정 | 좌측, 우측, 전체 해마 부피의 ICV 정규화 값 |
-| 임상·인구학 정보 | 나이, APOE4, 성별 |
+<table align="center">
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>특징</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>해마 부피</td>
+      <td>좌측, 우측, 전체 해마 부피 (<code>mm³</code>)</td>
+    </tr>
+    <tr>
+      <td>형태 차이</td>
+      <td>좌·우 해마 비대칭 지수</td>
+    </tr>
+    <tr>
+      <td>ICV 보정</td>
+      <td>좌측, 우측, 전체 해마 부피의 ICV 정규화 값</td>
+    </tr>
+    <tr>
+      <td>임상·인구학 정보</td>
+      <td>나이, APOE4, 성별</td>
+    </tr>
+  </tbody>
+</table>
 
 API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저장소에는 공개 데이터로 재실행한 성능 지표나 임상적 유효성을 입증하는 결과가 포함되어 있지 않습니다.
 
