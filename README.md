@@ -122,7 +122,28 @@ API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저
 - 좌·우 및 전체 해마 부피, ICV 정규화 값과 Z-score 표시
 - 환자별 검사 이력 조회와 상세 소견 저장
 
-공개 화면 예시는 개인정보와 의료영상 재배포 문제를 피하기 위해 포함하지 않았습니다. 향후 비식별 합성 데이터로 재현한 화면만 사용할 수 있습니다.
+### 실제 구현 화면
+
+아래 화면은 제공된 구현 화면에서 환자 목록, 환자 정보, 검사 이력과 분석 수치 주석을 제외한 공개용 비식별 화면입니다.
+
+<table align="center">
+  <thead>
+    <tr>
+      <th>메인 화면 및 2D 분석 화면</th>
+      <th>3D 분석 화면</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <img src="docs/images/hippie-main-2d-analysis.png" alt="환자 정보와 검사 기록을 제외한 HIPPIE 메인 및 2D 분석 화면" width="100%">
+      </td>
+      <td>
+        <img src="docs/images/hippie-3d-analysis.png" alt="분석 수치 주석을 제외한 HIPPIE 3D 분석 화면" width="100%">
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## 내가 담당한 역할
 
