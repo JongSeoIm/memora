@@ -124,7 +124,7 @@ API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저
 
 ### 실제 구현 화면
 
-아래 화면은 제공된 구현 화면에서 환자 목록, 환자 정보, 검사 이력과 분석 수치 주석을 제외한 공개용 비식별 화면입니다.
+아래는 제공된 실제 구현 화면입니다. 화면에 사용된 MRI 영상은 실제 환자 영상이 아닌 예시 데이터입니다.
 
 <table align="center">
   <thead>
@@ -136,10 +136,10 @@ API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저
   <tbody>
     <tr>
       <td>
-        <img src="docs/images/hippie-main-2d-analysis.png" alt="환자 정보와 검사 기록을 제외한 HIPPIE 메인 및 2D 분석 화면" width="100%">
+        <img src="docs/images/hippie-main-2d-analysis.png" alt="HIPPIE 메인 및 2D 분석 화면" width="100%">
       </td>
       <td>
-        <img src="docs/images/hippie-3d-analysis.png" alt="분석 수치 주석을 제외한 HIPPIE 3D 분석 화면" width="100%">
+        <img src="docs/images/hippie-3d-analysis.png" alt="HIPPIE 3D 분석 화면" width="100%">
       </td>
     </tr>
   </tbody>
