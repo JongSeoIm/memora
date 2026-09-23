@@ -135,11 +135,11 @@ API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저
   </thead>
   <tbody>
     <tr>
-      <td>
-        <img src="docs/images/hippie-main-2d-analysis.png" alt="HIPPIE 메인 및 2D 분석 화면" width="100%">
+      <td align="center">
+        <img src="docs/images/hippie-main-2d-analysis.png" alt="HIPPIE 메인 및 2D 분석 화면" width="85%">
       </td>
-      <td>
-        <img src="docs/images/hippie-3d-analysis.png" alt="HIPPIE 3D 분석 화면" width="100%">
+      <td align="center">
+        <img src="docs/images/hippie-3d-analysis.png" alt="HIPPIE 3D 분석 화면" width="85%">
       </td>
     </tr>
   </tbody>
