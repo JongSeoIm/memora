@@ -29,9 +29,19 @@ HIPPIE Memora는 MRI 해마 영역의 부피 차이와 시점별 변화를 정�
 
 모델 출력은 분석 파이프라인을 확인하기 위한 연구용 결과이며 의료진의 판단이나 임상 검사를 대체하지 않습니다.
 
+## 데이터셋 및 클래스 구성
+
+- **데이터셋**: [ADNI (Alzheimer's Disease Neuroimaging Initiative)](https://adni.loni.usc.edu/)
+- **출처**: USC LONI의 Image & Data Archive(IDA)를 통해 접근 승인을 받아 제공되는 연구용 데이터
+- **활용 데이터**: ADNI의 3D T1 MRI와 `ADNIMERGE.csv` 메타데이터
+- **클래스**: `CN`(Cognitively Normal), `AD`(Alzheimer's Disease)
+- **라벨 구성**: 코드에서 원래 진단 레이블 `CN`과 `AD`를 각각 `0`, `1`로 매핑
+- **활용 범위**: 해마 분할·부피 정량화와 10개 입력 특징 기반 XGBoost 추론
+- **선정 기준**: 해마 정량 특징과 진단 레이블을 동일한 기준으로 연결하기 위해 ADNI의 원래 진단 레이블 체계를 사용
+
 ## 시스템 구조
 
-FastAPI 백엔드는 MRI와 환자 정보를 받아 입력 변환, 해마 분할, 정량 특징 계산과 XGBoost 추론을 수행하고, 결과와 검사 정보는 MySQL 및 Web Viewer로 연계합니다.
+FastAPI 백엔드는 MRI 분석과 XGBoost 추론 결과를 MySQL과 Web Viewer에 연계합니다.
 
 <table align="center">
   <thead>
@@ -70,7 +80,7 @@ FastAPI 백엔드는 MRI와 환자 정보를 받아 입력 변환, 해마 분할
   </tbody>
 </table>
 
-## 핵심 기능과 확인 가능한 결과
+## 주요 기능과 확인 가능한 결과
 
 ### MRI 입력과 해마 분할
 
