@@ -14,15 +14,12 @@
   <img src="https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white" alt="Plotly">
 </p>
 
-> 이 저장소는 6인 팀 설계 프로젝트를 포트폴리오 목적으로 재구성한 버전입니다.  
-> 연구·교육용 프로토타입이며 실제 의료 진단, 예후 판정 또는 치료 결정을 목적으로 하지 않습니다.
-
 - 진행 기간: 2025.09–2025.12
 - 참여 인원: 6명
 
 ## 문제와 목적
 
-MRI 영상의 해마 영역을 눈으로만 비교하면 좌·우 해마의 부피 차이나 검사 시점별 변화를 일관된 수치로 확인하기 어렵습니다. HIPPIE Memora는 다음 과정을 하나의 Web 흐름으로 연결하는 것을 목표로 했습니다.
+HIPPIE Memora는 MRI 해마 영역의 부피 차이와 시점별 변화를 정량적으로 확인할 수 있도록 Web 흐름으로 연결합니다.
 
 1. T1 MRI를 NIfTI로 준비합니다.
 2. HippMapp3r로 좌·우 해마 마스크를 생성합니다.
@@ -34,7 +31,7 @@ MRI 영상의 해마 영역을 눈으로만 비교하면 좌·우 해마의 부�
 
 ## 시스템 구조
 
-Web Client가 MRI와 환자 정보를 FastAPI로 전달하면, Backend가 입력 변환, 해마 분할, 정량 특징 계산과 XGBoost 추론을 순서대로 수행합니다. 모델 출력과 검사 정보는 MySQL에 저장하고, 원본 MRI와 해마 마스크는 Web Viewer에서 확인합니다.
+FastAPI 백엔드는 MRI와 환자 정보를 받아 입력 변환, 해마 분할, 정량 특징 계산과 XGBoost 추론을 수행하고, 결과와 검사 정보는 MySQL 및 Web Viewer로 연계합니다.
 
 <table align="center">
   <thead>
@@ -113,7 +110,7 @@ Web Client가 MRI와 환자 정보를 FastAPI로 전달하면, Backend가 입력
   </tbody>
 </table>
 
-API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저장소에는 공개 데이터로 재실행한 성능 지표나 임상적 유효성을 입증하는 결과가 포함되어 있지 않습니다.
+이 저장소에는 재실행 성능 지표나 임상적 유효성 검증 결과가 포함되어 있지 않습니다.
 
 ### Web 표시와 기록
 
@@ -129,14 +126,14 @@ API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저
 <table align="center">
   <thead>
     <tr>
-      <th>메인 화면 및 2D 분석 화면</th>
+      <th>2D 분석 화면</th>
       <th>3D 분석 화면</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td align="center">
-        <img src="docs/images/hippie-main-2d-analysis.png" alt="HIPPIE 메인 및 2D 분석 화면" width="85%">
+        <img src="docs/images/hippie-main-2d-analysis.png" alt="HIPPIE 2D 분석 화면" width="85%">
       </td>
       <td align="center">
         <img src="docs/images/hippie-3d-analysis.png" alt="HIPPIE 3D 분석 화면" width="85%">
@@ -157,7 +154,7 @@ API는 CN/AD 클래스별 확률과 최종 레이블을 반환합니다. 이 저
 - XGBoost 학습·추론 코드와 입력 특징 정의
 - AI 처리 결과를 FastAPI와 Web 화면에 연결하는 통합 작업
 
-공개 저장소의 Web, Backend, Database, Viewer와 테스트 자료는 팀 공동 산출물입니다. 위 목록은 팀 전체 결과를 개인 성과로 간주하지 않고 ENG1 담당 범위만 구분한 것입니다.
+Web, Backend, Database, Viewer와 테스트 자료는 팀 공동 산출물이며, 위 목록은 ENG1 담당 범위만 구분합니다.
 
 ## 실행·재현 방법
 
