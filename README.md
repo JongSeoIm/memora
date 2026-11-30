@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white" alt="Plotly">
 </p>
 
-- 진행 기간: 2025.09–2025.12
+- 진행 기간: 2025.08–2025.11
 - 참여 인원: 6명
 
 ## 문제와 목적
