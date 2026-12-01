@@ -1,4 +1,4 @@
-# HIPPIE Memora
+# Memora
 
 > MRI 영상에서 해마 영역을 분할하고 정량 특징과 CN/AD 모델 출력을 Web 화면에서 확인하는 Web·AI 통합 프로토타입
 
@@ -19,7 +19,7 @@
 
 ## 문제와 목적
 
-HIPPIE Memora는 MRI 해마 영역의 부피 차이와 시점별 변화를 정량적으로 확인할 수 있도록 Web 흐름으로 연결합니다.
+Memora는 MRI 해마 영역의 부피 차이와 시점별 변화를 정량적으로 확인할 수 있도록 Web 흐름으로 연결합니다.
 
 1. T1 MRI를 NIfTI로 준비합니다.
 2. HippMapp3r로 좌·우 해마 마스크를 생성합니다.
@@ -120,7 +120,29 @@ FastAPI 백엔드는 MRI 분석과 XGBoost 추론 결과를 MySQL과 Web Viewer�
   </tbody>
 </table>
 
-이 저장소에는 재실행 성능 지표나 임상적 유효성 검증 결과가 포함되어 있지 않습니다.
+### 성능 평가와 연구 재검증
+
+ADNI T1 MRI를 대상으로 프로젝트에서는 고정 테스트 세트로, 이후 개인 연구에서는 10-fold 교차검증으로 평가했습니다.
+
+<table align="center">
+  <thead>
+    <tr><th align="center">구분</th><th align="center">프로젝트 (2025)</th><th align="center">연구 재검증 (2026.01)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="center">표본</td><td align="center">474 샘플</td><td align="center">485명</td></tr>
+    <tr><td align="center">선정</td><td align="center">좌·우 해마 1,000 voxel 미만 분할 실패 60개 제외</td><td align="center">대상자별 baseline 스캔, 결측 없는 대상자</td></tr>
+    <tr><td align="center">결측 처리</td><td align="center">중앙값 대체</td><td align="center">대상자 제외</td></tr>
+    <tr><td align="center">평가</td><td align="center">층화 8:2 분할 1회</td><td align="center">10-fold 평균</td></tr>
+    <tr><td align="center">AUC</td><td align="center">0.904</td><td align="center">0.943</td></tr>
+    <tr><td align="center">Accuracy</td><td align="center">0.853</td><td align="center">0.873</td></tr>
+    <tr><td align="center">Sensitivity</td><td align="center">0.830</td><td align="center">0.855</td></tr>
+    <tr><td align="center">Specificity</td><td align="center">0.860</td><td align="center">0.884</td></tr>
+  </tbody>
+</table>
+
+- 프로젝트 모델은 `RandomizedSearchCV` 40회 × 5-fold로 하이퍼파라미터를 탐색했으며, 테스트 95건 중 81건을 맞혔습니다.
+- 연구 재검증은 해마 특징(Base)에 나이, 성별, APOE4를 단계적으로 추가하며 XGBoost와 Random Forest를 같은 표본에서 비교했습니다. 최종 변수 세트에서 XGBoost가 AUC 0.943±0.032, BAcc 0.869±0.041로 가장 높았고, Random Forest는 AUC 0.935±0.030, BAcc 0.844±0.052였습니다.
+- 수치는 프로젝트 발표와 연구인턴십 보고 기록이며, 공개 Notebook은 실행 출력이 제거되어 있고 연구 재검증 코드는 이 저장소에 포함되어 있지 않습니다. ADNI 내부 평가 결과이며 다른 기관·장비의 MRI나 임상 진단 성능으로 해석할 수 없습니다.
 
 ### Web 표시와 기록
 
@@ -158,11 +180,12 @@ FastAPI 백엔드는 MRI 분석과 XGBoost 추론 결과를 MySQL과 Web Viewer�
 
 최종 발표 자료와 상세설계서의 역할 기록, 공개 코드에 남은 구현 범위를 기준으로 다음 영역을 담당 범위로 정리했습니다.
 
-- HippMapp3r 기반 좌·우 해마 분할 흐름 구성
+- HippMapp3r 기반 좌·우 해마 분할 흐름 구성과 라벨별 최대 연결 성분 후처리, 분할 실패 영상 제외 기준 설정
 - ICV와 좌·우·전체 해마 부피 계산
 - 비대칭 지수와 ICV 정규화 특징 구성
-- XGBoost 학습·추론 코드와 입력 특징 정의
+- XGBoost 학습·추론 코드와 입력 특징 정의, 층화 분할과 하이퍼파라미터 탐색
 - AI 처리 결과를 FastAPI와 Web 화면에 연결하는 통합 작업
+- 프로젝트 이후 KY RISE 연구인턴십에서 10-fold 교차검증, Random Forest 비교와 변수 단계별 실험으로 모델 재검증
 
 Web, Backend, Database, Viewer와 테스트 자료는 팀 공동 산출물이며, 위 목록은 ENG1 담당 범위만 구분합니다.
 
@@ -241,7 +264,7 @@ python -m http.server 5500 --directory frontend
 
 ### 재현 및 해석의 제한
 
-- 학습 데이터, 환자 단위 분할 결과, 실행 로그와 평가 출력이 공개되어 있지 않아 모델 성능을 독립적으로 재현할 수 없습니다.
+- 학습 데이터, 분할 결과, 실행 로그와 평가 출력이 공개되어 있지 않아 위 성능 수치를 독립적으로 재현할 수 없습니다.
 - `tests/`는 실행 출력이 제거된 검증용 Jupyter Notebook이며 자동화된 테스트 결과를 제공하지 않습니다.
 - ICV 자동 계산에 실패하면 코드가 `1,500,000 mm³` 고정값을 사용합니다.
 - Z-score 계산에 사용되는 정상군 평균과 표준편차는 코드에 상수로 정의되어 있으며 공개 데이터와 산출 과정이 함께 제공되지 않습니다.
