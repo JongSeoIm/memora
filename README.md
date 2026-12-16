@@ -284,3 +284,7 @@ python -m http.server 5500 --directory frontend
 - HippMapp3r: [mattcieslak/HippMapp3r](https://github.com/mattcieslak/HippMapp3r)
 - ADNI: [Alzheimer's Disease Neuroimaging Initiative](https://adni.loni.usc.edu/)
 - OASIS-3: [Open Access Series of Imaging Studies](https://www.oasis-brains.org/)
+
+---
+
+© 2025 Memora 프로젝트 참여자. All rights reserved. 자세한 내용은 [LICENSE](LICENSE)를 참고하세요.
